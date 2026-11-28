@@ -1,4 +1,4 @@
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
 import { Skeleton } from "@/shared/ui/feedback/Skeleton";
 import { usePayments } from "../api/paymentsApi";
@@ -16,7 +16,7 @@ export function CustomerPaymentsSection({ customerId }: { customerId: string }) 
         </div>
       </div>
       {list.error ? (
-        <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
+        <ErrorState message={errorMessage(list.error)} reference={errorReference(list.error)} onRetry={() => void list.refetch()} />
       ) : !list.data ? (
         <Skeleton height={80} />
       ) : list.data.items.length === 0 ? (

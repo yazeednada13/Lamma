@@ -1,9 +1,12 @@
 import type { RouteObject } from "react-router";
-import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
-import { LoginPage } from "./pages/LoginPage";
-import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { Navigate } from "react-router";
-import { RegisterPage } from "./pages/RegisterPage";
+import { lazyNamed } from "@/shared/lib/lazyNamed";
+
+// 12.B1: each page loads on first visit (its own chunk).
+const ForgotPasswordPage = lazyNamed(() => import("./pages/ForgotPasswordPage"), "ForgotPasswordPage");
+const LoginPage = lazyNamed(() => import("./pages/LoginPage"), "LoginPage");
+const ResetPasswordPage = lazyNamed(() => import("./pages/ResetPasswordPage"), "ResetPasswordPage");
+const RegisterPage = lazyNamed(() => import("./pages/RegisterPage"), "RegisterPage");
 
 /** Public auth screens; the app router places them under RedirectIfAuthenticated. */
 export const authRoutes: RouteObject[] = [

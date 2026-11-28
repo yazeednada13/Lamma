@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, toFils } from "@/shared/lib/money";
 import { initials } from "@/shared/lib/personName";
 import { Illustration } from "@/shared/ui/brand/Illustration";
@@ -28,7 +28,7 @@ export function ReportsHubPage() {
     return (
       <>
         {header}
-        <ErrorState message={errorMessage(summary.error)} onRetry={() => void summary.refetch()} />
+        <ErrorState message={errorMessage(summary.error)} reference={errorReference(summary.error)} onRetry={() => void summary.refetch()} />
       </>
     );
   }

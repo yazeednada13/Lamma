@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, toFils } from "@/shared/lib/money";
 import { Badge } from "@/shared/ui/Badge";
 import { Illustration } from "@/shared/ui/brand/Illustration";
@@ -34,7 +34,7 @@ export function SubscriptionPage() {
     return (
       <>
         {header}
-        <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+        <ErrorState message={errorMessage(query.error)} reference={errorReference(query.error)} onRetry={() => void query.refetch()} />
       </>
     );
   }

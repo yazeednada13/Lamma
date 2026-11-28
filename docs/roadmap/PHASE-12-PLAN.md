@@ -104,3 +104,18 @@ SECURITY-REVIEW.md (new), MASTER-ARCHITECTURE (headers, keys, proxy, logging, he
 | P-032 | E2E smoke tests (Playwright) | (a) yes (**npm package approval**); (b) no, manual checklist | **(b)** for V1; revisit after launch |
 
 **Branch:** `feature/phase12-hardening` (created by the founder from `develop`, 2026-11-28).
+
+## 7. Part 12-I frontend manual checklist (gate 6, D-106)
+| # | Scenario | Expected |
+|---|---|---|
+| 1 | Open the app and move between pages (orders, board, customers, products, finance, reports, subscription, settings) | Each page appears with at most a short skeleton; the sidebar and top bar never disappear; no errors |
+| 2 | Open the landing page signed out, then sign in | Landing and sign-in work as before |
+| 3 | New order: pick a customer and a product, close the tab, open «طلب جديد» again | The bar «عندك طلب ما كمّلته … رجّعه / تجاهل»; «رجّعه» brings back the customer, products (current prices) and notes; «تجاهل» removes it |
+| 4 | Save that order, then open «طلب جديد» | No draft bar (the draft was cleared) |
+| 5 | Press Tab once on any app page | «تخطّى للمحتوى» appears top right; Enter jumps to the page content |
+| 6 | Keyboard only: open a drawer (e.g. «عميل جديد»), Tab around, Esc | Focus stays inside the drawer, Esc closes it, focus returns to the button |
+| 7 | Turn on «Reduce motion» (Windows: Settings → Accessibility → Visual effects → Animation effects off; iPhone: Accessibility → Motion) | Landing, welcome slip, board stickers and celebrations stop moving; everything is still visible |
+| 8 | On a phone (iPhone Safari or Samsung Internet): login, onboarding, landing | Full-height screens fit the visible screen (no extra scroll under the browser bar) |
+| 9 | Stop the API while on a page and press «جرّب كمان مرة» | The error screen; for a server error (500) it shows «إذا تكرّر، ابعتلنا هالرقم» with a reference |
+| 10 | Attention badges, low-stock labels, «انتباه» chips | The darker apricot text reads clearly; colours otherwise unchanged |
+| 11 | Widths 1440 / 1024 / 768 / 390, RTL | No horizontal scroll; the draft bar wraps on phones |

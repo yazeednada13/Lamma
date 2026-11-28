@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { flyTo } from "@/shared/ui/celebrate/flyTo";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
@@ -122,7 +122,7 @@ export function OrdersBoardPage() {
         }
       />
       {counts.error ? (
-        <ErrorState message={errorMessage(counts.error)} onRetry={() => void counts.refetch()} />
+        <ErrorState message={errorMessage(counts.error)} reference={errorReference(counts.error)} onRetry={() => void counts.refetch()} />
       ) : (
         <div className="board">
           {FLOW.map((s) => (

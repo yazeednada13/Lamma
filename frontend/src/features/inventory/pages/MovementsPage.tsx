@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Chip } from "@/shared/ui/Chip";
 import { EmptyState } from "@/shared/ui/feedback/EmptyState";
@@ -75,7 +75,7 @@ export function MovementsPage() {
         )}
       </div>
       {log.error ? (
-        <ErrorState message={errorMessage(log.error)} onRetry={() => void log.refetch()} />
+        <ErrorState message={errorMessage(log.error)} reference={errorReference(log.error)} onRetry={() => void log.refetch()} />
       ) : !log.data ? (
         <PageSkeleton />
       ) : log.data.items.length === 0 ? (

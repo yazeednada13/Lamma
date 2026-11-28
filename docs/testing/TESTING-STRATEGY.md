@@ -103,6 +103,11 @@
 - `CourierExpenseApiTests.Default_categories_survive_concurrent_first_use`: 8 businesses × 6 simultaneous first requests (the old deadlock).
 - `HardeningPerfTests` (opt-in, `LAMMA_PERF=1`): 300 products, 800 customers, 5,000 orders over two years, then the busiest screens timed.
 
+### 2d. Frontend hardening checks (Phase 12-I)
+- Unit: the new-order draft rules (`orderDraft.test.ts`: what is worth keeping, round trip, broken/old/foreign drafts, age wording).
+- Accessibility checklist (run 2026-11-28): `lang="ar" dir="rtl"`; a visible focus ring on every focusable element; drawers and dialogs move focus in, trap Tab, close on Esc and return focus; toasts announced (`role="status"`); error screens `role="alert"`; skip link first; decorative images `alt=""`; text contrast AA for every token pair in use (lowest 4.75:1 after the apricot fix); reduced motion handled by a global rule plus per-component rules.
+- Browser notes: `100dvh` for full-height screens (iOS Safari, Samsung Internet); date inputs and file pickers are native; real-device checks are in the manual checklist.
+
 ## 3. Architecture tests (Engineering Standards)
 - Domain references no `Microsoft.EntityFrameworkCore`, no `Microsoft.AspNetCore.*`, and no Infrastructure.
 - Application references no Infrastructure and no `DbContext`. No public interface in Application exposes `IQueryable`.

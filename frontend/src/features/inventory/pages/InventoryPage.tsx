@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Chip } from "@/shared/ui/Chip";
 import { EmptyState } from "@/shared/ui/feedback/EmptyState";
@@ -55,7 +55,7 @@ export function InventoryPage() {
         }
       />
       {error ? (
-        <ErrorState message={errorMessage(error)} onRetry={() => void Promise.all([summary.refetch(), levels.refetch()])} />
+        <ErrorState message={errorMessage(error)} reference={errorReference(error)} onRetry={() => void Promise.all([summary.refetch(), levels.refetch()])} />
       ) : !summary.data || !levels.data ? (
         <PageSkeleton />
       ) : summary.data.productCount === 0 ? (

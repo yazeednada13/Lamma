@@ -1,7 +1,10 @@
 import type { RouteObject } from "react-router";
 import type { CustomersSlots } from "./slots";
-import { CustomerProfilePage } from "./pages/CustomerProfilePage";
-import { CustomersPage } from "./pages/CustomersPage";
+import { lazyNamed } from "@/shared/lib/lazyNamed";
+
+// 12.B1: each page loads on first visit (its own chunk).
+const CustomerProfilePage = lazyNamed(() => import("./pages/CustomerProfilePage"), "CustomerProfilePage");
+const CustomersPage = lazyNamed(() => import("./pages/CustomersPage"), "CustomersPage");
 
 /** Customer screens. `/customers/new` is the list with the quick-add drawer open (topbar and hub "عميل" entries). */
 export function createCustomersRoutes(slots: CustomersSlots = {}): RouteObject[] {

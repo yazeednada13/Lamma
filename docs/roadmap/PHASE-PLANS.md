@@ -589,8 +589,8 @@ Docs only. Status is tracked in PROJECT-PROGRESS.md. Tasks 0.1–0.8: repository
 | 1. Branch created by founder | ☑ | 2026-11-28 | `feature/phase12-hardening` |
 | 2. Plan approved | ☑ | 2026-11-28 | D-187–D-192 |
 | 3. `Backend` started | ☑ | 2026-11-28 | 12.A1–12.A8 done; no migration; 504 tests passed |
-| 4. Backend pushed (founder confirmed) | ☐ | | |
-| 5. `Frontend` started | ☐ | | |
+| 4. Backend pushed (founder confirmed) | ☑ | 2026-11-28 | `Frontend` given after the push; no migration |
+| 5. `Frontend` started | ☑ | 2026-11-28 | 12.B1–12.B5 done; checks pass; manual checklist PHASE-12-PLAN §7 |
 | 6. Frontend pushed (founder confirmed) | ☐ | | |
 | 7. PR merged into `develop` (founder) | ☐ | | |
 | 8. `Next Phase` given | ☐ | | |

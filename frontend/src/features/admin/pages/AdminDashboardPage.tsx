@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber } from "@/shared/lib/money";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
 import { PageSkeleton } from "@/shared/ui/feedback/Skeleton";
@@ -18,7 +18,7 @@ export function AdminDashboardPage() {
     return (
       <>
         {header}
-        <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+        <ErrorState message={errorMessage(query.error)} reference={errorReference(query.error)} onRetry={() => void query.refetch()} />
       </>
     );
   }

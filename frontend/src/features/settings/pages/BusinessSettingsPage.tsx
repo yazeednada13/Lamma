@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { ApiError, errorMessage } from "@/services/api/apiClient";
+import { ApiError, errorMessage, errorReference } from "@/services/api/apiClient";
 import { applyServerErrors } from "@/shared/lib/formErrors";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
 import { PageSkeleton } from "@/shared/ui/feedback/Skeleton";
@@ -99,7 +99,7 @@ export function BusinessSettingsPage({ extraSections = [] }: { extraSections?: r
       <>
         <PageHeader title="إعدادات المشروع" />
         <ErrorState
-          message={errorMessage(failed)}
+          message={errorMessage(failed)} reference={errorReference(failed)}
           onRetry={() => {
             void business.refetch();
             void channels.refetch();

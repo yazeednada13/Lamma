@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { toFils } from "@/shared/lib/money";
 import { Button } from "@/shared/ui/Button";
 import { Chip } from "@/shared/ui/Chip";
@@ -136,7 +136,7 @@ export function PaymentsPage() {
       <>
         {header}
         <ErrorState
-          message={errorMessage(aging.error ?? due.error ?? received.error)}
+          message={errorMessage(aging.error ?? due.error ?? received.error)} reference={errorReference(aging.error ?? due.error ?? received.error)}
           onRetry={() => void Promise.all([aging.refetch(), due.refetch(), received.refetch()])}
         />
       </>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, toFils } from "@/shared/lib/money";
 import { ButtonLink } from "@/shared/ui/Button";
 import { Donut } from "@/shared/ui/charts/Donut";
@@ -55,7 +55,7 @@ export function FinanceOverviewPage() {
     return (
       <>
         {header}
-        <ErrorState message={errorMessage(overview.error)} onRetry={() => void overview.refetch()} />
+        <ErrorState message={errorMessage(overview.error)} reference={errorReference(overview.error)} onRetry={() => void overview.refetch()} />
       </>
     );
   }

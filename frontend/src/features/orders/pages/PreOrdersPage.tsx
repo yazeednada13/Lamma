@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { ButtonLink } from "@/shared/ui/Button";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
 import { PageSkeleton } from "@/shared/ui/feedback/Skeleton";
@@ -44,7 +44,7 @@ export function PreOrdersPage() {
     return (
       <>
         {header}
-        <ErrorState message={errorMessage(list.error)} onRetry={() => void list.refetch()} />
+        <ErrorState message={errorMessage(list.error)} reference={errorReference(list.error)} onRetry={() => void list.refetch()} />
       </>
     );
   }
