@@ -99,6 +99,26 @@ public sealed class CourierExpenseApiTests(LammaApiFactory factory)
         Assert.Equal(1, (await session.GetJsonAsync("/api/v1/courier/settlements")).GetProperty("totalCount").GetInt32());
     }
 
+    /// <summary>12.A7: many simultaneous first uses per business never deadlock and still create each default once.</summary>
+    [Fact]
+    public async Task Default_categories_survive_concurrent_first_use()
+    {
+        var sessions = await Task.WhenAll(Enumerable.Range(0, 8).Select(async _ =>
+        {
+            var s = await factory.OnboardedAsync();
+            await s.RefreshTokenAsync();
+            return s;
+        }));
+
+        var responses = await Task.WhenAll(sessions.SelectMany(s => Enumerable.Range(0, 6).Select(_ => s.GetAsync("/api/v1/expense-categories"))));
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        foreach (var s in sessions)
+        {
+            var codes = (await s.GetJsonAsync("/api/v1/expense-categories")).EnumerateArray().Select(c => c.GetProperty("code").GetString()).ToList();
+            Assert.Equal(["ads", "delivery", "packaging", "rent", "other"], codes);
+        }
+    }
+
     [Fact]
     public async Task Categories_default_once_delivery_is_fixed_and_expenses_void_and_summarise()
     {

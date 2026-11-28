@@ -291,6 +291,16 @@ See API-DESIGN.md §5. Success responses return the resource DTO directly, with 
 - Strongly typed options are validated on start.
 - The connection string targets a local SQL Server instance (LOCAL-DEVELOPMENT.md).
 
+### 9a. Hardening (Phase 12-I, implemented 2026-11-28)
+- **Security headers** on every response, errors included: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, API CSP `default-src 'none'; frame-ancestors 'none'`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy: same-site` (the frontend and the API must be served from the same site, which the Lax auth cookie already requires).
+- **Data Protection keys** in `DataProtection:KeysPath` (D-188), application name `Lamma`; every instance must point at the same folder.
+- **Reverse proxy:** `ForwardedHeaders:KnownProxies` / `KnownNetworks`; only listed proxies are trusted, and with none listed the middleware is off.
+- **Health:** `GET /health` liveness (no checks) and `GET /health/ready` (database, 3 s timeout); both anonymous, `{ "status": … }` only.
+- **Logs (D-189):** JSON console outside Development; the request log has method, route pattern, status, duration and trace id, never the raw path, query, bodies, cookies, emails or phones. The trace id is the one in every ProblemDetails.
+- **Limits:** 1 MB request bodies by default (uploads set their own), no `Server` header, `change-password` rate-limited.
+- **Auth cookie:** the security stamp is checked on every request, but the cookie is not re-issued on a passing check (sliding renewal only).
+- Review and findings: [SECURITY-REVIEW.md](SECURITY-REVIEW.md).
+
 ## 10. Date, time & money
 - Timestamps are stored as UTC `datetime2` (`DateTime` in UTC, or `DateTimeOffset` [P]). Business dates (expense date, payment date, expiry) are stored as `date` (`DateOnly`).
 - The business timezone (`Asia/Amman` [P]) converts "today" and period boundaries. `IClock` provides the current time, so tests can control it.

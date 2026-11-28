@@ -98,6 +98,9 @@ public class LammaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Throwaway image storage folder (D-094), deleted with the factory.</summary>
     public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "lamma-tests", Guid.NewGuid().ToString("N"));
 
+    /// <summary>Data Protection keys folder (12.A3), inside the throwaway storage folder.</summary>
+    public string KeysPath => Path.Combine(StorageRoot, "keys");
+
     public CapturingEmailSender Email { get; } = new();
 
     /// <summary>The platform admin of the test host (D-175).</summary>
@@ -114,6 +117,7 @@ public class LammaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RateLimiting:LoginPermitsPerMinute", LoginPermitsPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("RateLimiting:SensitivePermitsPerMinute", "1000");
         builder.UseSetting("Storage:RootPath", StorageRoot);
+        builder.UseSetting("DataProtection:KeysPath", KeysPath); // 12.A3: persisted keys, deleted with the storage folder
         builder.UseSetting("RateLimiting:PublicSignupPermitsPerMinute", "1000");
         builder.UseSetting("Reminders:Enabled", "false"); // the reminder pass is run directly by its tests
         builder.UseSetting("Platform:AdminEmails:0", AdminEmail);

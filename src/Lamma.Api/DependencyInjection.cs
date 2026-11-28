@@ -42,13 +42,19 @@ public static class DependencyInjection
         services.AddAuthSecurity(configuration);
         services.AddLammaRateLimiting(configuration);
         services.AddOptions<RegistrationOptions>().Bind(configuration.GetSection(RegistrationOptions.SectionName));
-        services.AddHealthChecks();
+        services.AddHardening(configuration); // 12.A2–12.A4: keys, proxy, health checks
         services.AddOpenApi();
         return services;
     }
 
     public static WebApplication UseLammaPipeline(this WebApplication app)
     {
+        app.UseMiddleware<SecurityHeadersMiddleware>(); // first, so errors carry the headers too (12.A2)
+        if (app.Services.GetRequiredService<IConfiguration>().GetSection(ForwardedHeadersSettings.SectionName).Get<ForwardedHeadersSettings>()?.Enabled == true)
+        {
+            app.UseForwardedHeaders(); // before HTTPS redirection and the per-IP rate limits (12.A3)
+        }
+
         app.UseExceptionHandler();
         app.UseStatusCodePages();
         if (!app.Environment.IsDevelopment())
@@ -66,7 +72,7 @@ public static class DependencyInjection
         app.UseAuthorization();
 
         app.MapControllers();
-        app.MapHealthChecks("/health").AllowAnonymous();
+        app.MapHealth();
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi().AllowAnonymous();
@@ -86,6 +92,19 @@ public static class DependencyInjection
             o.Cookie.SameSite = SameSiteMode.Lax;
             o.ExpireTimeSpan = TimeSpan.FromDays(14);
             o.SlidingExpiration = true;
+
+            // 12.A7: the security stamp is still checked on every request (a password change ends other sessions at
+            // once), but a passing check must not re-issue the cookie: that sent Set-Cookie on every response and made
+            // the cookie handler mark every response no-store (images were never cached). Sliding renewal is separate.
+            var validate = o.Events.OnValidatePrincipal;
+            o.Events.OnValidatePrincipal = async ctx =>
+            {
+                await validate(ctx);
+                if (ctx.Principal is not null)
+                {
+                    ctx.ShouldRenew = false;
+                }
+            };
             o.Events.OnRedirectToLogin = ctx =>
             {
                 ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;

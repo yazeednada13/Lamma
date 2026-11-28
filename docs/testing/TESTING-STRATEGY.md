@@ -98,6 +98,11 @@
 - `npm run check:architecture` and `npm run lint` are part of every frontend checkpoint.
 - Manual: a real-API browser pass and a 4-width RTL check at each Frontend checkpoint.
 
+### 2c. Hardening suites (Phase 12-I)
+- `SecurityTests`: every endpoint has a known access rule (anonymous set fixed), owner/admin separation, security headers on normal and error responses, liveness vs readiness (with a failing database probe), persisted and shared Data Protection keys, trusted-proxy options, route-pattern logging, no cookie re-issue plus immediate sign-out after a password change.
+- `CourierExpenseApiTests.Default_categories_survive_concurrent_first_use`: 8 businesses × 6 simultaneous first requests (the old deadlock).
+- `HardeningPerfTests` (opt-in, `LAMMA_PERF=1`): 300 products, 800 customers, 5,000 orders over two years, then the busiest screens timed.
+
 ## 3. Architecture tests (Engineering Standards)
 - Domain references no `Microsoft.EntityFrameworkCore`, no `Microsoft.AspNetCore.*`, and no Infrastructure.
 - Application references no Infrastructure and no `DbContext`. No public interface in Application exposes `IQueryable`.

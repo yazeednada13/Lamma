@@ -30,6 +30,7 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton<IDatabaseProbe, DatabaseProbe>();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
 

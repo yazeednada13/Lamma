@@ -6,10 +6,10 @@
 | Item | Value |
 |---|---|
 | Current phase | **Phase 12: Hardening & launch readiness**, part 12-I (branch `feature/phase12-hardening`) |
-| Current gate | **Gate 2 done for 12-I: plan approved** (2026-11-28, D-187–D-192). Waiting for `Backend` |
+| Current gate | **Gate 4 for 12-I: Backend checkpoint.** 12.A1–12.A8 done and verified; no migration; waiting for the founder's push |
 | Git (founder-reported) | Phase 0 merged into `develop` (`0034166`). Phase 1 (`feature/phase1-foundation`) pushed and merged into `develop` (2026-11-17). Phase 2 (`feature/phase2-catalog`) merged into `develop` (2026-11-18). Phase 3 (`feature/phase3-inventory`) merged into `develop` (2026-11-20). Phase 4 (`feature/phase4-customers`) merged (2026-11-20). Phase 5 (`feature/phase5-orders`) merged (2026-11-21). Phase 6 (`feature/phase6-payments`) merged (2026-11-21). Phase 7 (`feature/phase7-courier-expenses`) merged (2026-11-21). Phase 8 (`feature/phase8-returns-preorders`) merged (2026-11-22). Phase 9 (`feature/phase9-dashboard`) merged (2026-11-22). Phase 10 (`feature/phase10-reports`) merged (2026-11-22). Phase 11-I (`feature/phase11-subscription-admin`) merged (2026-11-22). Phase 11-II (`feature/phase11-admin-subscription`) merged (2026-11-28); Phase 11 closed |
 | Migrations | `InitialIdentityAndBusiness`, `AddCatalog`, `AddInventory`, `AddCustomers`, `AddOrders`, `AddPayments`, `AddCourierAndExpenses`, `AddReturnsAndPreOrders`, `AddSignupLeads`, `AddSubscriptionsAndAdmin` applied by the founder (verified read-only in `Lamma_Dev`; the last one seen working through the API) |
-| Next expected founder action | Commit and push the docs (Phase 11 closure, Phase 12 plan and decisions), then write `Backend` |
+| Next expected founder action | Push the 12-I backend, then write `Frontend` |
 
 ## Phase 0 tasks
 | ID | Task | Status | Output |
@@ -38,7 +38,7 @@
 | 9 Dashboard | **Merged into develop (founder-reported 2026-11-22)** |
 | 10 Reports | **Merged into develop (founder-reported 2026-11-22)** |
 | 11 Subscription, platform admin & public sign-up (expanded, D-159) | **Merged into develop (11-I 2026-11-22, 11-II 2026-11-28); closed** |
-| 12 Hardening & launch | **12-I: plan approved, waiting for `Backend`**; 12-II after OQ-086 and OQ-092 |
+| 12 Hardening & launch | **12-I at gate 4 (backend checkpoint)**; 12-II after OQ-086 and OQ-092 |
 
 ## Resolved for Phase 1 (2026-11-10)
 - .NET 9 (D-076)
@@ -106,6 +106,8 @@
 | 2026-11-22 | Phase 11-II backend: `dotnet build` / `dotnet test Lamma.sln` (one full run) | 0 warnings; **492 passed, 0 failed** (Domain 243, Application 97, Infrastructure 24, Architecture 8, API 120) |
 | 2026-11-23 | Phase 11-II frontend: `tsc -b`, `eslint .`, `check:architecture` (302 files, 0 violations, 0 cycles), `vitest run`, `vite build` | all clean; **143 passed, 0 failed** (38 files; new: subscription domain, admin domain; the shell tests follow the new status copy); browser smoke: `/admin/*` signed out → `/login`, new endpoints answer 401 |
 | 2026-11-27 | Phase 11-II manual test by Claude on the real API (local QA owner and QA admin; checklist PHASE-11-PLAN §7.6) | all scenarios pass after the fixes listed in the change log; widths 390/768/1024/1440 without horizontal scroll; frontend `tsc`, `eslint`, `check:architecture` (0/0), `vitest` **144 passed**, `vite build` clean; backend focused 20 + full run **492 passed, 0 failed** |
+| 2026-11-28 | Phase 12-I backend: focused tests (security 10, categories race 8/8 repeated runs, image cache, auth); opt-in perf seed of 5,000 orders | all passed; timings in PHASE-PLANS (12.A6) |
+| 2026-11-28 | Phase 12-I backend: `dotnet build` / `dotnet test Lamma.sln` (one full run) | 0 warnings; **504 passed, 0 failed** (Domain 243, Application 97, Infrastructure 24, Architecture 8, API 132) |
 | 2026-11-10 | API smoke run (Development, https 7101) | /health 200; anonymous /account → 401 ProblemDetails; POST without CSRF → 400; OpenAPI lists 13 paths |
 
 ## Change log
@@ -197,3 +199,5 @@
 | 2026-11-28 | Founder pushed the 11-II frontend (with the manual-test fixes and the UI polish); PR text delivered; at gate 7 |
 | 2026-11-28 | Founder merged the 11-II PR into `develop`; Phase 11 closed. `Next Phase` given: Phase 12 plan written (PHASE-12-PLAN.md), waiting at gate 2 |
 | 2026-11-28 | Founder created `feature/phase12-hardening` from `develop` and approved the Phase 12 plan with the recommendations (D-187–D-192); waiting for `Backend` |
+| 2026-11-28 | `Backend` given for 12-I; 12.A1–12.A8 implemented and verified (security review and fixes, headers, persisted keys and trusted proxies, liveness/readiness, route-pattern JSON logs, perf measured, categories deadlock fixed, cookie no longer re-issued); no migration; waiting at gate 4 |
+| 2026-11-28 | Founder accepted the dashboard timing for V1 (D-193) |

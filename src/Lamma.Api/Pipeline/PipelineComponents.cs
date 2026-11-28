@@ -65,7 +65,10 @@ public sealed class CurrentBusinessMiddleware(RequestDelegate next)
     }
 }
 
-/// <summary>Minimal request log: method, path (no query string), status, duration. Never bodies, emails or tokens.</summary>
+/// <summary>
+/// Request log (12.A5): method, the route <b>pattern</b> (never the raw path or query, which can carry invitation tokens,
+/// emails or phone numbers), status, duration and the trace id that the error responses also show. Never bodies or cookies.
+/// </summary>
 public sealed partial class RequestLoggingMiddleware(RequestDelegate next, ILogger<RequestLoggingMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)
@@ -77,12 +80,20 @@ public sealed partial class RequestLoggingMiddleware(RequestDelegate next, ILogg
         }
         finally
         {
-            LogRequest(logger, context.Request.Method, context.Request.Path, context.Response.StatusCode, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            LogRequest(logger, context.Request.Method, RouteOf(context), context.Response.StatusCode, Stopwatch.GetElapsedTime(started).TotalMilliseconds, Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier);
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMs:0.0} ms")]
-    private static partial void LogRequest(ILogger logger, string method, string path, int statusCode, double elapsedMs);
+    /// <summary>The matched route template, e.g. <c>api/v1/public/invitations/{token}</c>; "(no route)" otherwise.</summary>
+    public static string RouteOf(HttpContext context)
+    {
+        // While an exception is handled the endpoint is cleared for re-execution; the feature keeps the original one.
+        var endpoint = context.GetEndpoint() ?? context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Endpoint;
+        return (endpoint as Microsoft.AspNetCore.Routing.RouteEndpoint)?.RoutePattern.RawText ?? "(no route)";
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "HTTP {Method} {Route} responded {StatusCode} in {ElapsedMs:0.0} ms (trace {TraceId})")]
+    private static partial void LogRequest(ILogger logger, string method, string route, int statusCode, double elapsedMs, string traceId);
 }
 
 /// <summary>"RateLimiting" configuration section (per client IP, per minute).</summary>

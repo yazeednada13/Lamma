@@ -51,8 +51,12 @@ internal sealed class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
 internal sealed class ExpenseCategoryRepository(LammaDbContext db, ICurrentBusiness currentBusiness) : IExpenseCategoryRepository
 {
     /// <summary>
-    /// MERGE under HOLDLOCK on (BusinessId, Code): concurrent first uses insert each default once. Skipped once all
+    /// MERGE on (BusinessId, Code): concurrent first uses insert each default once. Skipped once all
     /// defaults exist (renamed or archived defaults keep their code, so they are never recreated).
+    /// 12.A7: concurrent MERGEs under HOLDLOCK deadlocked on key-range locks, also across businesses (neighbouring keys),
+    /// and one request answered 500. First uses are now serialized by one application lock (held to the end of the
+    /// transaction) and the MERGE drops HOLDLOCK: the lock already orders them and the unique (BusinessId, Code) index
+    /// still forbids duplicates. Later calls never get here (the count check above).
     /// </summary>
     public async Task EnsureDefaultsAsync(DateTime nowUtc, CancellationToken cancellationToken)
     {
@@ -68,7 +72,10 @@ internal sealed class ExpenseCategoryRepository(LammaDbContext db, ICurrentBusin
         int Sort(int i) => ExpenseCategory.DefaultSortOrder(defaults[i].Code);
         Guid Id() => Entity.NewId();
         await db.Database.ExecuteSqlAsync($"""
-            MERGE [ExpenseCategories] WITH (HOLDLOCK) AS t
+            SET XACT_ABORT ON;
+            BEGIN TRANSACTION;
+            EXEC sp_getapplock @Resource = 'lamma:expense-defaults', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000;
+            MERGE [ExpenseCategories] AS t
             USING (VALUES
                 ({Id()}, {Code(0)}, {Name(0)}, {Sort(0)}),
                 ({Id()}, {Code(1)}, {Name(1)}, {Sort(1)}),
@@ -80,6 +87,7 @@ internal sealed class ExpenseCategoryRepository(LammaDbContext db, ICurrentBusin
             WHEN NOT MATCHED THEN
                 INSERT ([Id], [BusinessId], [Code], [Name], [IsArchived], [SortOrder], [CreatedAt], [UpdatedAt])
                 VALUES (s.[Id], {businessId}, s.[Code], s.[Name], 0, s.[SortOrder], {nowUtc}, {nowUtc});
+            COMMIT TRANSACTION;
             """, cancellationToken);
     }
 

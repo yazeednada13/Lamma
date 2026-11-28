@@ -588,12 +588,33 @@ Docs only. Status is tracked in PROJECT-PROGRESS.md. Tasks 0.1–0.8: repository
 |---|---|---|---|
 | 1. Branch created by founder | ☑ | 2026-11-28 | `feature/phase12-hardening` |
 | 2. Plan approved | ☑ | 2026-11-28 | D-187–D-192 |
-| 3. `Backend` started | ☐ | | |
+| 3. `Backend` started | ☑ | 2026-11-28 | 12.A1–12.A8 done; no migration; 504 tests passed |
 | 4. Backend pushed (founder confirmed) | ☐ | | |
 | 5. `Frontend` started | ☐ | | |
 | 6. Frontend pushed (founder confirmed) | ☐ | | |
 | 7. PR merged into `develop` (founder) | ☐ | | |
 | 8. `Next Phase` given | ☐ | | |
+
+**12.A6 measurements (2026-11-28, LocalDB, one store: 300 products, 800 customers, 5,000 orders over two years; median / max of 7 calls, ms):**
+| Endpoint | median | max |
+|---|---|---|
+| dashboard | 343 | 452 |
+| dashboard/indicators | 10 | 12 |
+| orders (page 1) | 16 | 25 |
+| orders (status column, 50) | 26 | 32 |
+| orders (search) | 25 | 31 |
+| orders/status-counts | 8 | 8 |
+| customers (page 1, with balances) | 174 | 210 |
+| customers/summary | 136 | 170 |
+| products (page 1) | 17 | 19 |
+| inventory/levels | 21 | 24 |
+| finance/overview | 70 | 103 |
+| finance/receivables/aging | 40 | 72 |
+| payments (page 1) | 14 | 16 |
+| reports/summary · pnl · sales (1 year) | 108 · 112 · 113 | 136 · 130 · 130 |
+| admin/dashboard · subscribers | 11 · 8 | 12 · 15 |
+
+The needed indexes already exist; no new index. Only the dashboard is above the 300 ms target (about 20 sequential queries in one call); accepted for V1 (D-193).
 
 | ID | Task |
 |---|---|
