@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { PLAN_LABEL } from "@/features/subscription";
-import { ApiError, errorMessage } from "@/services/api/apiClient";
+import { ApiError, errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber } from "@/shared/lib/money";
 import { useActionKey } from "@/shared/lib/useActionKey";
 import { Badge } from "@/shared/ui/Badge";
@@ -42,7 +42,7 @@ export function AdminPaymentsPage() {
         ))}
       </div>
       {query.error ? (
-        <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+        <ErrorState message={errorMessage(query.error)} reference={errorReference(query.error)} onRetry={() => void query.refetch()} />
       ) : !query.data ? (
         <PageSkeleton />
       ) : query.data.length === 0 ? (

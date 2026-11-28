@@ -5,11 +5,11 @@
 ## Current position
 | Item | Value |
 |---|---|
-| Current phase | **Phase 11: Subscription, platform admin & public sign-up** (part 11-II, branch `feature/phase11-admin-subscription`) |
-| Current gate | **Gate 6 for part 11-II: Frontend checkpoint.** 11.B5–11.B8 implemented; checks pass; waiting for the founder's manual check (PHASE-11-PLAN §7.6) and push |
-| Git (founder-reported) | Phase 0 merged into `develop` (`0034166`). Phase 1 (`feature/phase1-foundation`) pushed and merged into `develop` (2026-11-17). Phase 2 (`feature/phase2-catalog`) merged into `develop` (2026-11-18). Phase 3 (`feature/phase3-inventory`) merged into `develop` (2026-11-20). Phase 4 (`feature/phase4-customers`) merged (2026-11-20). Phase 5 (`feature/phase5-orders`) merged (2026-11-21). Phase 6 (`feature/phase6-payments`) merged (2026-11-21). Phase 7 (`feature/phase7-courier-expenses`) merged (2026-11-21). Phase 8 (`feature/phase8-returns-preorders`) merged (2026-11-22). Phase 9 (`feature/phase9-dashboard`) merged (2026-11-22). Phase 10 (`feature/phase10-reports`) merged (2026-11-22). Phase 11-I (`feature/phase11-subscription-admin`) merged (2026-11-22) |
+| Current phase | **Phase 12: Hardening & launch readiness**, part 12-I (branch `feature/phase12-hardening`) |
+| Current gate | **Gate 6 for 12-I: Frontend checkpoint.** 12.B1–12.B5 done; checks pass; waiting for the founder's manual check (PHASE-12-PLAN §7) and push |
+| Git (founder-reported) | Phase 0 merged into `develop` (`0034166`). Phase 1 (`feature/phase1-foundation`) pushed and merged into `develop` (2026-11-17). Phase 2 (`feature/phase2-catalog`) merged into `develop` (2026-11-18). Phase 3 (`feature/phase3-inventory`) merged into `develop` (2026-11-20). Phase 4 (`feature/phase4-customers`) merged (2026-11-20). Phase 5 (`feature/phase5-orders`) merged (2026-11-21). Phase 6 (`feature/phase6-payments`) merged (2026-11-21). Phase 7 (`feature/phase7-courier-expenses`) merged (2026-11-21). Phase 8 (`feature/phase8-returns-preorders`) merged (2026-11-22). Phase 9 (`feature/phase9-dashboard`) merged (2026-11-22). Phase 10 (`feature/phase10-reports`) merged (2026-11-22). Phase 11-I (`feature/phase11-subscription-admin`) merged (2026-11-22). Phase 11-II (`feature/phase11-admin-subscription`) merged (2026-11-28); Phase 11 closed |
 | Migrations | `InitialIdentityAndBusiness`, `AddCatalog`, `AddInventory`, `AddCustomers`, `AddOrders`, `AddPayments`, `AddCourierAndExpenses`, `AddReturnsAndPreOrders`, `AddSignupLeads`, `AddSubscriptionsAndAdmin` applied by the founder (verified read-only in `Lamma_Dev`; the last one seen working through the API) |
-| Next expected founder action | Run the 11-II manual checklist (PHASE-11-PLAN §7.6), push the 11-II frontend, then ask for the PR |
+| Next expected founder action | Run the 12-I manual checklist (PHASE-12-PLAN §7), push the 12-I frontend, then ask for the PR |
 
 ## Phase 0 tasks
 | ID | Task | Status | Output |
@@ -37,8 +37,8 @@
 | 8 Returns & pre-orders | **Merged into develop (founder-reported 2026-11-22)** |
 | 9 Dashboard | **Merged into develop (founder-reported 2026-11-22)** |
 | 10 Reports | **Merged into develop (founder-reported 2026-11-22)** |
-| 11 Subscription, platform admin & public sign-up (expanded, D-159) | **Part 11-I merged into develop (2026-11-22); part 11-II at gate 6** |
-| 12 Hardening & launch | Pending |
+| 11 Subscription, platform admin & public sign-up (expanded, D-159) | **Merged into develop (11-I 2026-11-22, 11-II 2026-11-28); closed** |
+| 12 Hardening & launch | **12-I at gate 6 (frontend checkpoint)**; 12-II after OQ-086 and OQ-092 |
 
 ## Resolved for Phase 1 (2026-11-10)
 - .NET 9 (D-076)
@@ -106,6 +106,9 @@
 | 2026-11-22 | Phase 11-II backend: `dotnet build` / `dotnet test Lamma.sln` (one full run) | 0 warnings; **492 passed, 0 failed** (Domain 243, Application 97, Infrastructure 24, Architecture 8, API 120) |
 | 2026-11-23 | Phase 11-II frontend: `tsc -b`, `eslint .`, `check:architecture` (302 files, 0 violations, 0 cycles), `vitest run`, `vite build` | all clean; **143 passed, 0 failed** (38 files; new: subscription domain, admin domain; the shell tests follow the new status copy); browser smoke: `/admin/*` signed out → `/login`, new endpoints answer 401 |
 | 2026-11-27 | Phase 11-II manual test by Claude on the real API (local QA owner and QA admin; checklist PHASE-11-PLAN §7.6) | all scenarios pass after the fixes listed in the change log; widths 390/768/1024/1440 without horizontal scroll; frontend `tsc`, `eslint`, `check:architecture` (0/0), `vitest` **144 passed**, `vite build` clean; backend focused 20 + full run **492 passed, 0 failed** |
+| 2026-11-28 | Phase 12-I backend: focused tests (security 10, categories race 8/8 repeated runs, image cache, auth); opt-in perf seed of 5,000 orders | all passed; timings in PHASE-PLANS (12.A6) |
+| 2026-11-28 | Phase 12-I backend: `dotnet build` / `dotnet test Lamma.sln` (one full run) | 0 warnings; **504 passed, 0 failed** (Domain 243, Application 97, Infrastructure 24, Architecture 8, API 132) |
+| 2026-11-28 | Phase 12-I frontend: `tsc -b`, `eslint .`, `check:architecture` (308 files, 0 violations, 0 cycles), `vitest run`, `vite build` | all clean; **148 passed, 0 failed** (39 files; new: order draft 4); main JS 950 → 324 kB (99 kB gzip), 86 chunks, no build warning; browser: every page loads its own chunk, draft saved / offered / restored by a real click, skip link is the first Tab stop |
 | 2026-11-10 | API smoke run (Development, https 7101) | /health 200; anonymous /account → 401 ProblemDetails; POST without CSRF → 400; OpenAPI lists 13 paths |
 
 ## Change log
@@ -194,3 +197,10 @@
 | 2026-11-22 | `Backend` given for 11-II; 11.A8–11.A14 implemented and verified (subscription status, read-only filter with the endpoint walk, owner subscription API with CliQ proofs, platform admin role and API with audit, emails and daily reminders); migration `AddSubscriptionsAndAdmin` pending; waiting at gate 4 |
 | 2026-11-23 | Founder pushed the 11-II backend and gave `Frontend`; 11.B5–11.B8 implemented (subscription page with CliQ payment drawer, status banner and sidebar, read-only page and dialog, onboarding prefill, admin area: dashboard, subscribers, subscriber actions, payments queue with proofs, leads); checks pass; waiting at gate 6 |
 | 2026-11-27 | 11-II manual test (founder asked Claude to run it). Fixes: copy toast «انتسخ»; empty-state art size on /subscription; client file-type check in the pay drawer; Escape closes the zoomed proof; clear message for an empty reject reason; amount formatted in the approve dialog; short status detail in the admin table and subscriber page (no owner wording for the admin); Levantine counts in the audit and leads («5 أيام», «مرتين», «هلّق»); readable dates in the audit; email wraps cleanly; suspended account: sidebar, dialog, /subscription header and /trial-expired tag no longer say «اشترك»; two-column KPIs on phones; no «إعداداتك محفوظة» sticker on the subscription pages. Backend: registering now sets `LastLoginAt` (first login), with a test |
+| 2026-11-28 | Founder pushed the 11-II frontend (with the manual-test fixes and the UI polish); PR text delivered; at gate 7 |
+| 2026-11-28 | Founder merged the 11-II PR into `develop`; Phase 11 closed. `Next Phase` given: Phase 12 plan written (PHASE-12-PLAN.md), waiting at gate 2 |
+| 2026-11-28 | Founder created `feature/phase12-hardening` from `develop` and approved the Phase 12 plan with the recommendations (D-187–D-192); waiting for `Backend` |
+| 2026-11-28 | `Backend` given for 12-I; 12.A1–12.A8 implemented and verified (security review and fixes, headers, persisted keys and trusted proxies, liveness/readiness, route-pattern JSON logs, perf measured, categories deadlock fixed, cookie no longer re-issued); no migration; waiting at gate 4 |
+| 2026-11-28 | Founder accepted the dashboard timing for V1 (D-193) |
+| 2026-11-28 | Founder pushed the 12-I backend and gave `Frontend`; 12.B1–12.B5 implemented (route code splitting, accessibility fixes: skip link and AA apricot ink, dvh for phones, error screen with the server reference, new-order local draft D-191). One bug found in the browser and fixed (the draft bar's decoration took the clicks); waiting at gate 6 |
+| 2026-11-28 | 12-I manual checklist run by Claude (founder asked): pages load on demand without errors, draft saved/offered/restored/dismissed, skip link first, drawer keeps focus and Esc closes, apricot ink #9A5B20, 390 px without horizontal scroll and full-height = visible height, /health/ready answers on Lamma_Dev. One bug fixed: after closing a drawer whose form autofocuses a field, focus did not return to the opener (the opener is now read before the panel mounts). Not checkable here: real reduced-motion setting, real phones, a live 500 error screen |

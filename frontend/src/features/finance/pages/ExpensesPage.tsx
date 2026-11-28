@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber } from "@/shared/lib/money";
 import { Button } from "@/shared/ui/Button";
 import { Chip } from "@/shared/ui/Chip";
@@ -80,7 +80,7 @@ export function ExpensesPage() {
       <>
         {header}
         <ErrorState
-          message={errorMessage(summary.error ?? list.error)}
+          message={errorMessage(summary.error ?? list.error)} reference={errorReference(summary.error ?? list.error)}
           onRetry={() => void Promise.all([summary.refetch(), list.refetch()])}
         />
         {drawer}

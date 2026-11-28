@@ -1,4 +1,5 @@
-import type { RouteObject } from "react-router";
+import { Suspense } from "react";
+import { Outlet, type RouteObject } from "react-router";
 import { adminRoute } from "@/features/admin";
 import { authRoutes, resetPasswordRoute } from "@/features/auth";
 import { createCatalogRoutes, productTemplatesSettingsSection } from "@/features/catalog";
@@ -9,8 +10,8 @@ import { onboardingRoute } from "@/features/onboarding";
 import { CustomerOrdersSection, ordersRoutes, ProductOrdersSection } from "@/features/orders";
 import { courierSettingsSection, expenseCategoriesSettingsSection, financeRoutes } from "@/features/finance";
 import { reportsRoutes } from "@/features/reports";
-import { LandingPage } from "@/features/signup";
 import { subscriptionRoutes } from "@/features/subscription";
+import { lazyNamed } from "@/shared/lib/lazyNamed";
 import { paymentsRoutes } from "@/features/payments";
 import { createSettingsRoutes } from "@/features/settings";
 import { AuthenticatedLayout } from "../layouts/AuthenticatedLayout";
@@ -20,6 +21,9 @@ import { ComingSoonPage } from "./pages/ComingSoonPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { COMING_SOON_ROUTES } from "./plannedRoutes";
 import { RouteErrorPage } from "./RouteErrorPage";
+
+// 12.B1: the landing page is only for visitors, so it loads in its own chunk.
+const LandingPage = lazyNamed(() => import("@/features/signup"), "LandingPage");
 
 // Features plug into each other's screens here, so they never import each other in a cycle.
 const settingsRoutes = createSettingsRoutes({ extraSections: [expenseCategoriesSettingsSection, courierSettingsSection, productTemplatesSettingsSection] });
@@ -38,6 +42,12 @@ const plannedRoutes: RouteObject[] = COMING_SOON_ROUTES.map((r) => ({
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
+    // Catch-all for lazy pages outside the app shells (sign-in, onboarding, landing); the shells have their own.
+    element: (
+      <Suspense fallback={null}>
+        <Outlet />
+      </Suspense>
+    ),
     children: [
       { element: <RedirectIfAuthenticated />, children: authRoutes },
       resetPasswordRoute,

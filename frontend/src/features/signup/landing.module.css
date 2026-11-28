@@ -21,6 +21,7 @@
   --ink-soft: #55604a;
   --display: "Readex Pro", var(--lamma-font);
   min-height: 100vh;
+  min-height: 100dvh; /* 12.B3: the visible height on phones */
   background: var(--mist);
   color: var(--ink);
   overflow-x: clip;

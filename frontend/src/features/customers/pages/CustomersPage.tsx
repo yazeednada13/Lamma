@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { RecordPaymentDrawer, type PaymentTarget } from "@/features/payments";
 import { channelIcon } from "@/features/settings";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, toFils } from "@/shared/lib/money";
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/feedback/EmptyState";
@@ -67,7 +67,7 @@ export function CustomersPage() {
         }
       />
       {summary.error || list.error ? (
-        <ErrorState message={errorMessage(summary.error ?? list.error)} onRetry={() => void Promise.all([summary.refetch(), list.refetch()])} />
+        <ErrorState message={errorMessage(summary.error ?? list.error)} reference={errorReference(summary.error ?? list.error)} onRetry={() => void Promise.all([summary.refetch(), list.refetch()])} />
       ) : !s || !list.data ? (
         <PageSkeleton />
       ) : s.total === 0 && !archived ? (

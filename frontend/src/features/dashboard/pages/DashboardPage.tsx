@@ -1,6 +1,6 @@
 import { useCurrentAccount } from "@/features/auth";
 import { LatestOrdersGrid } from "@/features/orders";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { addMoney, formatMoneyNumber } from "@/shared/lib/money";
 import { firstName } from "@/shared/lib/personName";
 import { Illustration } from "@/shared/ui/brand/Illustration";
@@ -33,7 +33,7 @@ import { greeting, leadSentence, monthName, prevMonthName, todayLabel } from "..
 export function DashboardPage() {
   const dashboard = useDashboard();
   if (dashboard.error)
-    return <ErrorState message={errorMessage(dashboard.error)} onRetry={() => void dashboard.refetch()} />;
+    return <ErrorState message={errorMessage(dashboard.error)} reference={errorReference(dashboard.error)} onRetry={() => void dashboard.refetch()} />;
   const d = dashboard.data;
   if (!d) return <PageSkeleton />;
   return d.isEmpty || d.latestOrders.length === 0 ? <FirstSteps d={d} tips={TIPS} /> : <FullDashboard d={d} />;

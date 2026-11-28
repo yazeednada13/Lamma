@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { dateLabel, PLAN_LABEL, STATUS_LABEL, STATUS_TONE, statusDetail } from "@/features/subscription";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { useActionKey } from "@/shared/lib/useActionKey";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
@@ -37,7 +37,7 @@ export function SubscriberPage() {
     return (
       <>
         <PageHeader title="المشترك" crumbs={crumbs} />
-        <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+        <ErrorState message={errorMessage(query.error)} reference={errorReference(query.error)} onRetry={() => void query.refetch()} />
       </>
     );
   }

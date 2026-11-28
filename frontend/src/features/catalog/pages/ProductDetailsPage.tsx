@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { AdjustStockDialog } from "@/features/inventory";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { useConfirm } from "@/shared/ui/confirm/ConfirmProvider";
 import { EmptyState } from "@/shared/ui/feedback/EmptyState";
@@ -39,7 +39,7 @@ export function ProductDetailsPage({ ordersSection }: { ordersSection?: CatalogS
     return (
       <>
         <PageHeader crumbs={<Link to="/products">المنتجات</Link>} />
-        <ErrorState message={errorMessage(product.error)} onRetry={() => void product.refetch()} />
+        <ErrorState message={errorMessage(product.error)} reference={errorReference(product.error)} onRetry={() => void product.refetch()} />
       </>
     );
   }

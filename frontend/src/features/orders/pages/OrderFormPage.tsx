@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { useCurrentAccount } from "@/features/auth";
 import { placeLabel } from "@/features/customers";
 import { checkAmount, defaultMethod, recordableMethods } from "@/features/payments";
 import { formatMoneyNumber } from "@/shared/lib/money";
@@ -10,7 +11,7 @@ import {
   usePaymentMethodSettings,
   useSalesChannelSettings,
 } from "@/features/settings";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { parseMoneyInput } from "@/shared/lib/money";
 import { Button } from "@/shared/ui/Button";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
@@ -35,6 +36,7 @@ import { OrderCustomerSection } from "../components/OrderCustomerSection";
 import { OrderDeliverySection, OrderPaymentSection } from "../components/OrderExtrasSections";
 import { OrderLinesSection } from "../components/OrderLinesSection";
 import { OrderReceipt } from "../components/OrderReceipt";
+import { useOrderDraft } from "../components/useOrderDraft";
 import { businessDate, computeReceipt } from "../domain/orderDomain";
 import { depositShortcut } from "../domain/returnModel";
 import {
@@ -83,7 +85,7 @@ function EditOrderLoader({ id }: { id: string }) {
   const order = useOrder(id);
   const products = useProductsWithVariants([...new Set(order.data?.items.map((i) => i.productId) ?? [])]);
   const error = order.error ?? products.find((p) => p.error)?.error;
-  if (error) return <ErrorState message={errorMessage(error)} onRetry={() => void order.refetch()} />;
+  if (error) return <ErrorState message={errorMessage(error)} reference={errorReference(error)} onRetry={() => void order.refetch()} />;
   if (!order.data || products.some((p) => !p.data)) return <PageSkeleton />;
 
   const o = order.data;
@@ -126,6 +128,8 @@ function OrderForm({ initial, editing }: { initial: OrderFormState; editing?: Or
   const [loadingProductId, setLoadingProductId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const customer = useCustomerOption(form.customerId);
+  // D-191: a new order is kept as a local draft while it is written, and offered back after a lost connection.
+  const draft = useOrderDraft({ enabled: !editing, userId: useCurrentAccount().id, form, setForm });
 
   const set = (patch: Partial<OrderFormState>) => setForm((f) => ({ ...f, ...patch }));
   const channels = SALES_CHANNELS.filter(
@@ -225,6 +229,7 @@ function OrderForm({ initial, editing }: { initial: OrderFormState; editing?: Or
             title: "مبروك! أول طلب بلمّة",
             text: "هاي بداية الحكاية. من هلّق كل طلب، كل قطعة وكل دينار بمكانه.",
           });
+        draft.clear();
         navigate(`/orders/${order.id}`, { replace: true });
       }
     } catch (e) {
@@ -251,6 +256,29 @@ function OrderForm({ initial, editing }: { initial: OrderFormState; editing?: Or
           </>
         }
       />
+      {draft.offer && (
+        <div className="insight draftbar" role="status">
+          <Icon name="clock" size={20} />
+          <span className="grow">
+            <b>عندك طلب ما كمّلته</b> {draft.offer.age}
+            {draft.offer.lines.length > 0 && ` · ${draft.offer.lines.length} ${draft.offer.lines.length === 1 ? "منتج" : "منتجات"}`}
+          </span>
+          <Button
+            size="sm"
+            loading={draft.restoring}
+            onClick={() =>
+              void draft.restore().then((skipped) => {
+                if (skipped > 0) toast(`رجع الطلب، بس ${skipped} من المنتجات ما عادت متوفرة`, { type: "info" });
+              })
+            }
+          >
+            رجّعه
+          </Button>
+          <Button size="sm" variant="ghost" onClick={draft.dismiss}>
+            تجاهل
+          </Button>
+        </div>
+      )}
       <nav className="steps2" aria-label="خطوات الطلب">
         <span className="steps2__line" />
         <span

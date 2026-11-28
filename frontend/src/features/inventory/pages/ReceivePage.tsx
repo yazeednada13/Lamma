@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { ApiError, api, errorMessage } from "@/services/api/apiClient";
+import { api, ApiError, errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, parseMoneyInput, toFils } from "@/shared/lib/money";
 import { Illustration } from "@/shared/ui/brand/Illustration";
 import { Button, IconButton } from "@/shared/ui/Button";
@@ -114,7 +114,7 @@ export function ReceivePage() {
   if (levels.error || expiryTemplates.error) {
     return (
       <ErrorState
-        message={errorMessage(levels.error ?? expiryTemplates.error)}
+        message={errorMessage(levels.error ?? expiryTemplates.error)} reference={errorReference(levels.error ?? expiryTemplates.error)}
         onRetry={() => void Promise.all([levels.refetch(), expiryTemplates.refetch()])}
       />
     );

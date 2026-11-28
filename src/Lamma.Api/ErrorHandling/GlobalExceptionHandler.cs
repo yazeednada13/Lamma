@@ -28,13 +28,13 @@ public sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandle
 
         if (status >= 500)
         {
-            LogUnhandled(logger, exception, httpContext.Request.Method, httpContext.Request.Path);
+            LogUnhandled(logger, exception, httpContext.Request.Method, Pipeline.RequestLoggingMiddleware.RouteOf(httpContext));
         }
 
         await Problems.WriteAsync(httpContext, status, code, detail, errors, (exception as ConflictException)?.Extensions);
         return true;
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception for {Method} {Path}")]
-    private static partial void LogUnhandled(ILogger logger, Exception exception, string method, string path);
+    [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception for {Method} {Route}")]
+    private static partial void LogUnhandled(ILogger logger, Exception exception, string method, string route);
 }

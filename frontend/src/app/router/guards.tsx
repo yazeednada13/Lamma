@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { CurrentAccountContext, useAccount, type Account } from "@/features/auth";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { LammaMark } from "@/shared/ui/brand/LammaMark";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
 
@@ -17,7 +17,7 @@ function FullPageLoading() {
 function FullPageError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   return (
     <div className="boot">
-      <ErrorState message={errorMessage(error)} onRetry={onRetry} />
+      <ErrorState message={errorMessage(error)} reference={errorReference(error)} onRetry={onRetry} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { STATUS_LABEL, STATUS_TONE, statusDetail } from "@/features/subscription";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Chip } from "@/shared/ui/Chip";
@@ -66,7 +66,7 @@ export function SubscribersPage() {
       </div>
 
       {query.error ? (
-        <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+        <ErrorState message={errorMessage(query.error)} reference={errorReference(query.error)} onRetry={() => void query.refetch()} />
       ) : !query.data ? (
         <PageSkeleton />
       ) : (

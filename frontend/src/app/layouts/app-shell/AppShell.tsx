@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router";
 import { sectionOf } from "@/app/navigation/navigation";
+import { PageSkeleton } from "@/shared/ui/feedback/Skeleton";
 import { BottomBar } from "./BottomBar";
 import { OfflineBanner } from "./OfflineBanner";
 import { PeekSticker } from "./PeekSticker";
@@ -32,6 +33,10 @@ export function AppShell({ sidebarHeader, sidebarFooter, topbarEnd, banners, nav
 
   return (
     <div className={`app${collapsed ? " is-collapsed" : ""}`} id="app">
+      {/* 12.B2: the first Tab stop jumps past the sidebar. */}
+      <a className="skip-link" href="#page">
+        تخطّى للمحتوى
+      </a>
       <Sidebar
         section={section}
         pathname={pathname}
@@ -45,8 +50,11 @@ export function AppShell({ sidebarHeader, sidebarFooter, topbarEnd, banners, nav
         <OfflineBanner />
         {banners}
         <Topbar end={topbarEnd} />
-        <main className="page" id="page">
-          <Outlet />
+        <main className="page" id="page" tabIndex={-1}>
+          {/* 12.B1: pages load on demand; the shell stays while one arrives. */}
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <BottomBar section={section} />

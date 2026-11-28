@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { CustomerPaymentsSection, RecordPaymentDrawer } from "@/features/payments";
 import { channelLabel } from "@/features/settings";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, toFils } from "@/shared/lib/money";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { useConfirm } from "@/shared/ui/confirm/ConfirmProvider";
@@ -36,7 +36,7 @@ export function CustomerProfilePage({ ordersSection }: { ordersSection?: Custome
     return (
       <>
         <PageHeader crumbs={<Link to="/customers">العملاء</Link>} />
-        <ErrorState message={errorMessage(customer.error)} onRetry={() => void customer.refetch()} />
+        <ErrorState message={errorMessage(customer.error)} reference={errorReference(customer.error)} onRetry={() => void customer.refetch()} />
       </>
     );
   }

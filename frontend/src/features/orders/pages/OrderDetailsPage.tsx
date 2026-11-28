@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { phoneDisplay, placeLabel } from "@/features/customers";
 import { OrderPaymentCard } from "@/features/payments";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { toFils } from "@/shared/lib/money";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
@@ -37,7 +37,7 @@ export function OrderDetailsPage() {
     return (
       <>
         <PageHeader crumbs={<Link to="/orders">الطلبات</Link>} />
-        <ErrorState message={errorMessage(order.error)} onRetry={() => void order.refetch()} />
+        <ErrorState message={errorMessage(order.error)} reference={errorReference(order.error)} onRetry={() => void order.refetch()} />
       </>
     );
   }

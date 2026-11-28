@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { Illustration } from "@/shared/ui/brand/Illustration";
 import { Button, IconButton } from "@/shared/ui/Button";
 import { useConfirm } from "@/shared/ui/confirm/ConfirmProvider";
@@ -57,7 +57,7 @@ export function CategoriesPage() {
     <>
       {header}
       {categories.error ? (
-        <ErrorState message={errorMessage(categories.error)} onRetry={() => void categories.refetch()} />
+        <ErrorState message={errorMessage(categories.error)} reference={errorReference(categories.error)} onRetry={() => void categories.refetch()} />
       ) : !categories.data ? (
         <PageSkeleton />
       ) : categories.data.length === 0 ? (

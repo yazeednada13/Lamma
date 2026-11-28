@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Chip } from "@/shared/ui/Chip";
 import { EmptyShelf } from "@/shared/ui/brand/EmptyScenes";
@@ -139,7 +139,7 @@ export function ProductsPage() {
       </div>
 
       {products.error ? (
-        <ErrorState message={errorMessage(products.error)} onRetry={() => void products.refetch()} />
+        <ErrorState message={errorMessage(products.error)} reference={errorReference(products.error)} onRetry={() => void products.refetch()} />
       ) : !data ? (
         <PageSkeleton />
       ) : data.items.length === 0 ? (

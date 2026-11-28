@@ -142,9 +142,9 @@ public sealed class ProductsController(IProductService products, IProductImageSe
     {
         var image = await images.GetAsync(id, cancellationToken);
 
-        // No cache header here: the auth cookie is renewed on every request (security stamp, interval 0), and the
-        // cookie handler then marks the response no-cache/no-store, so images are never stored in shared caches.
-        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        // 12.A7: the browser may keep it (private: never a shared cache). The URL the API hands out carries a version
+        // (?v=…) that changes when the image changes, so a week-long cache never shows a stale picture.
+        Response.Headers.CacheControl = "private, max-age=604800";
         return File(image.Content, image.ContentType);
     }
 }

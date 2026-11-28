@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { useCurrentAccount, useLogout } from "@/features/auth";
+import { PageSkeleton } from "@/shared/ui/feedback/Skeleton";
 import { Icon, type IconName } from "@/shared/ui/Icon";
 import { useAdminDashboard } from "../api/adminApi";
 import s from "../admin.module.css";
@@ -50,7 +52,9 @@ export function AdminLayout() {
         </div>
       </header>
       <main className={s.main}>
-        <Outlet />
+        <Suspense fallback={<PageSkeleton />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

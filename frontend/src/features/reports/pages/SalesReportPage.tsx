@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router";
 import { channelLabel } from "@/features/settings";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, toFils } from "@/shared/lib/money";
 import { Illustration } from "@/shared/ui/brand/Illustration";
 import { AreaChart } from "@/shared/ui/charts/AreaChart";
@@ -50,7 +50,7 @@ export function SalesReportPage() {
       <>
         {header}
         <PeriodPicker value={selection} onChange={choose} />
-        <ErrorState message={errorMessage(report.error)} onRetry={() => void report.refetch()} />
+        <ErrorState message={errorMessage(report.error)} reference={errorReference(report.error)} onRetry={() => void report.refetch()} />
       </>
     );
   }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { Button, ButtonLink } from "@/shared/ui/Button";
 import { Chip } from "@/shared/ui/Chip";
 import { SleepingCourier } from "@/shared/ui/brand/EmptyScenes";
@@ -82,7 +82,7 @@ export function OrdersPage() {
       />
       {counts.error || list.error || all.error ? (
         <ErrorState
-          message={errorMessage(counts.error ?? list.error ?? all.error)}
+          message={errorMessage(counts.error ?? list.error ?? all.error)} reference={errorReference(counts.error ?? list.error ?? all.error)}
           onRetry={() => void Promise.all([counts.refetch(), list.refetch(), all.refetch()])}
         />
       ) : !c || !list.data || !total ? (

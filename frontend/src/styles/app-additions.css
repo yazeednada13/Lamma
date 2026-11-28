@@ -313,3 +313,25 @@
 .stk-new { --stk-r: -7deg; --stk-d: 0s; } .stk-confirmed { --stk-r: 5deg; --stk-d: -1.1s; } .stk-preparing { --stk-r: -4deg; --stk-d: -2.2s; } .stk-courier { --stk-r: 6deg; --stk-d: -3.3s; } .stk-delivered { --stk-r: -5deg; --stk-d: -4.4s; }
 @keyframes stk-bob { 0%, 100% { transform: rotate(var(--stk-r, -6deg)) translateY(0); } 50% { transform: rotate(var(--stk-r, -6deg)) translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .stk-status { animation: none; transition: none; } }
+/* 12.B2 accessibility (WCAG AA): the dark apricot ink measured 3.89:1 on white (AA needs 4.5 for normal text) and is
+   used for small text (attention badges, low-stock labels, overlines, stamps). One step darker, same hue: 5.4:1 on
+   white, 5.05:1 on the light apricot background. */
+:root { --lamma-apricot-700: #9A5B20; }
+
+/* 12.B2: keyboard users can jump past the sidebar to the page content. Hidden until focused. */
+.skip-link { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 1000; padding: 10px 16px; border-radius: 12px; background: var(--lamma-olive-900); color: #fff; font: 600 14px/1.2 var(--lamma-font); text-decoration: none; transition: top 120ms; }
+.skip-link:focus { top: 12px; }
+#page:focus { outline: none; box-shadow: none; } /* focused only by the skip link */
+
+/* 12.B3: on phones 100vh includes the area under the browser bars (iOS Safari, Samsung Internet), so full-height
+   screens were taller than the visible screen. dvh is the visible height; browsers without it keep 100vh. */
+@supports (height: 100dvh) {
+  .boot, .auth, .auth2, .onb, .app { min-height: 100dvh; }
+  .sb { height: 100dvh; }
+}
+
+
+/* 12.B4 (D-191): the «عندك طلب ما كمّلته» bar above the new-order steps. */
+.draftbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.draftbar .grow { min-width: 180px; }
+.draftbar > * { position: relative; z-index: 1; } /* above the .insight shadda decoration, which otherwise takes the clicks */

@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, toFils, type MoneyString } from "@/shared/lib/money";
 import { DeltaPill } from "@/shared/ui/charts/DeltaPill";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
@@ -47,7 +47,7 @@ export function ProfitLossPage() {
       <>
         {header}
         <PeriodPicker value={selection} onChange={choose} />
-        <ErrorState message={errorMessage(report.error)} onRetry={() => void report.refetch()} />
+        <ErrorState message={errorMessage(report.error)} reference={errorReference(report.error)} onRetry={() => void report.refetch()} />
       </>
     );
   }

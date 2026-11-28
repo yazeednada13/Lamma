@@ -1,4 +1,5 @@
 using Lamma.Application.Common;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -39,3 +40,28 @@ internal sealed class AppLinks(IOptions<AppOptions> options) : IAppLinks
     private string Base => options.Value.FrontendBaseUrl.TrimEnd('/');
 }
 
+
+/// <summary>
+/// 12.A4: the readiness probe. Opens the database with a short timeout and never throws; a fresh scope per call keeps
+/// it independent of the request's unit of work.
+/// </summary>
+internal sealed class DatabaseProbe(IServiceScopeFactory scopes) : IDatabaseProbe
+{
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(3);
+
+    public async Task<bool> CanConnectAsync(CancellationToken cancellationToken)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(Timeout);
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<Persistence.LammaDbContext>();
+            return await db.Database.CanConnectAsync(timeout.Token);
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+    }
+}

@@ -423,6 +423,10 @@ public sealed class ProductImageApiTests(LammaApiFactory factory)
         Assert.Equal("image/png", image.Content.Headers.ContentType?.MediaType);
         Assert.Equal(CatalogApi.Png, await image.Content.ReadAsByteArrayAsync());
         Assert.False(image.Headers.CacheControl?.Public ?? false); // never in shared caches
+        Assert.True(image.Headers.CacheControl?.Private); // 12.A7: the browser keeps it (the URL is versioned)
+        Assert.Equal(TimeSpan.FromDays(7), image.Headers.CacheControl?.MaxAge);
+        Assert.False(image.Headers.CacheControl?.NoStore);
+        Assert.False(image.Headers.Contains("Set-Cookie"));
         Assert.Equal("nosniff", image.Headers.GetValues("X-Content-Type-Options").Single());
 
         // Replacing deletes the previous file after the commit; the list shows the new URL.

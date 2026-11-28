@@ -68,6 +68,15 @@ npm run dev
 - The dev server proxies `/api` to the backend, which keeps the origin same-site for cookie auth (option A).
 - Production build: `npm run build`. Tests: `npm run test`.
 
+### 4a. Phase 12-I settings (all optional in Development)
+| Setting | Use |
+|---|---|
+| `DataProtection:KeysPath` | Folder for the sign-in keys. Empty = framework default. In production: a persistent folder outside the web root, readable only by the app |
+| `ForwardedHeaders:KnownProxies` / `KnownNetworks` | Only behind a reverse proxy: its IP or network (CIDR) |
+| Health | `https://localhost:7101/health` (alive) and `/health/ready` (database) |
+| Logs | Development keeps the readable console; any other environment writes one JSON object per line |
+| Performance check | `$env:LAMMA_PERF = "1"; dotnet test tests/Lamma.Api.IntegrationTests --filter HardeningPerfTests` seeds a two-year store in a throwaway database and prints timings (several minutes) |
+
 ## 5. Secrets & configuration rules
 - Never commit connection strings with credentials, signing keys, or provider API keys.
 - Use `appsettings.Development.json` only for non-secret settings.

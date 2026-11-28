@@ -107,3 +107,9 @@ public interface IAppLinks
     /// <summary>The admin's payments queue.</summary>
     string AdminPayments();
 }
+
+/// <summary>Readiness probe (12.A4): can the app reach its database right now? Used by <c>/health/ready</c> only.</summary>
+public interface IDatabaseProbe
+{
+    Task<bool> CanConnectAsync(CancellationToken cancellationToken);
+}

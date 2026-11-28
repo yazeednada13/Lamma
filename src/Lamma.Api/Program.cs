@@ -12,6 +12,26 @@ builder.Host.UseDefaultServiceProvider((context, options) =>
     options.ValidateOnBuild = strict;
 });
 
+// 12.A1: no "Server: Kestrel" banner; JSON bodies are small, so cap them at 1 MB. Upload actions (product image,
+// payment proof) raise their own limit with [RequestSizeLimit].
+builder.WebHost.ConfigureKestrel(o =>
+{
+    o.AddServerHeader = false;
+    o.Limits.MaxRequestBodySize = 1024 * 1024;
+});
+
+// 12.A5 (D-189): outside Development the logs are one JSON object per line (UTC), for the host's log collector.
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Logging.ClearProviders();
+    builder.Logging.AddJsonConsole(o =>
+    {
+        o.UseUtcTimestamp = true;
+        o.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+        o.IncludeScopes = false;
+    });
+}
+
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration, builder.Environment.IsDevelopment())

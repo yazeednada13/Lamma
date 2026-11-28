@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { EmptyState } from "@/shared/ui/feedback/EmptyState";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
 import { PageSkeleton } from "@/shared/ui/feedback/Skeleton";
@@ -25,7 +25,7 @@ export function ExpiryPage() {
         }
       />
       {expiring.error ? (
-        <ErrorState message={errorMessage(expiring.error)} onRetry={() => void expiring.refetch()} />
+        <ErrorState message={errorMessage(expiring.error)} reference={errorReference(expiring.error)} onRetry={() => void expiring.refetch()} />
       ) : !expiring.data ? (
         <PageSkeleton />
       ) : expiring.data.length === 0 ? (

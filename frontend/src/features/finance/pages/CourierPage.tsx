@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { errorMessage } from "@/services/api/apiClient";
+import { errorMessage, errorReference } from "@/services/api/apiClient";
 import { formatMoneyNumber, toFils } from "@/shared/lib/money";
 import { Illustration } from "@/shared/ui/brand/Illustration";
 import { Button } from "@/shared/ui/Button";
@@ -55,7 +55,7 @@ export function CourierPage() {
       <>
         {header}
         <ErrorState
-          message={errorMessage(courier.error ?? settlements.error)}
+          message={errorMessage(courier.error ?? settlements.error)} reference={errorReference(courier.error ?? settlements.error)}
           onRetry={() => void Promise.all([courier.refetch(), settlements.refetch()])}
         />
       </>

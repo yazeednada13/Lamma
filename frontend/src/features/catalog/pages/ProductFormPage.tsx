@@ -4,7 +4,7 @@ import { useForm, useWatch, type FieldPath } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router";
 import { useCurrentAccount } from "@/features/auth";
 import { useBusinessSettings, useBusinessTypes } from "@/features/settings";
-import { ApiError, errorMessage } from "@/services/api/apiClient";
+import { ApiError, errorMessage, errorReference } from "@/services/api/apiClient";
 import { ErrorState } from "@/shared/ui/feedback/ErrorState";
 import { PageSkeleton } from "@/shared/ui/feedback/Skeleton";
 import { FormAlert } from "@/shared/ui/form/FormAlert";
@@ -115,7 +115,7 @@ export function ProductFormPage() {
     return (
       <>
         <PageHeader title={editing ? "تعديل المنتج" : "منتج جديد"} />
-        <ErrorState message={errorMessage(loadError)} onRetry={() => void Promise.all([templates.refetch(), categories.refetch(), editing ? product.refetch() : settings.refetch()])} />
+        <ErrorState message={errorMessage(loadError)} reference={errorReference(loadError)} onRetry={() => void Promise.all([templates.refetch(), categories.refetch(), editing ? product.refetch() : settings.refetch()])} />
       </>
     );
   }

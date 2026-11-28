@@ -92,6 +92,7 @@ public sealed class AccountController(IAccountService accounts) : ControllerBase
         => Ok(await accounts.UpdateAsync(request, cancellationToken));
 
     [HttpPost("change-password")]
+    [EnableRateLimiting(RateLimitingOptions.SensitivePolicy)] // 12.A1: the current password must not be guessable through this endpoint
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken cancellationToken)
     {
         await accounts.ChangePasswordAsync(request, cancellationToken);

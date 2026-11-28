@@ -1,8 +1,11 @@
 import type { RouteObject } from "react-router";
-import { ExpiryPage } from "./pages/ExpiryPage";
-import { InventoryPage } from "./pages/InventoryPage";
-import { MovementsPage } from "./pages/MovementsPage";
-import { ReceivePage } from "./pages/ReceivePage";
+import { lazyNamed } from "@/shared/lib/lazyNamed";
+
+// 12.B1: each page loads on first visit (its own chunk).
+const ExpiryPage = lazyNamed(() => import("./pages/ExpiryPage"), "ExpiryPage");
+const InventoryPage = lazyNamed(() => import("./pages/InventoryPage"), "InventoryPage");
+const MovementsPage = lazyNamed(() => import("./pages/MovementsPage"), "MovementsPage");
+const ReceivePage = lazyNamed(() => import("./pages/ReceivePage"), "ReceivePage");
 
 /** Inventory screens (inside the authenticated app shell). */
 export const inventoryRoutes: RouteObject[] = [

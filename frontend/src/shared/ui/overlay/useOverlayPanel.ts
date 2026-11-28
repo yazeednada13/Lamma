@@ -24,10 +24,14 @@ export function useOverlayPanel(onClose: () => void) {
     onCloseRef.current = onClose;
   }, [onClose]);
 
+  // The opener is read on the first render, before the panel mounts: a field with autoFocus inside the panel takes
+  // focus during the commit, so reading it in the effect would return that field instead (12.B5 manual test).
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
+
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
     const frame = requestAnimationFrame(() => setShown(true));
     const focusTimer = window.setTimeout(() => {
+      if (panelRef.current?.contains(document.activeElement)) return; // a field already took focus (autoFocus)
       const first = panelRef.current?.querySelector<HTMLElement>(FOCUSABLE);
       (first ?? panelRef.current)?.focus();
     }, 0);
@@ -67,7 +71,7 @@ export function useOverlayPanel(onClose: () => void) {
       document.removeEventListener("keydown", onKey);
       opener?.focus?.();
     };
-  }, []);
+  }, [opener]); // opener never changes after the first render
 
   return { panelRef, shown };
 }

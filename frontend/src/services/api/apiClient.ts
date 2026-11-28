@@ -217,6 +217,14 @@ export const api = {
   upload: <T>(path: string, form: FormData, options?: RequestOptions) => apiRequest<T>("PUT", path, form, options),
 };
 
+/**
+ * The server trace id of an unexpected failure (5xx), for the error screen (12.B4); null for ordinary errors such as
+ * validation or not-found, which the message already explains.
+ */
+export function errorReference(error: unknown): string | null {
+  return error instanceof ApiError && error.status >= 500 && error.traceId ? error.traceId : null;
+}
+
 /** Turns any thrown value into a user-safe Arabic message. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
